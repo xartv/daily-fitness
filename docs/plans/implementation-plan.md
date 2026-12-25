@@ -35,6 +35,8 @@
 
 ## Этап 2. Схема данных и seed
 
+Подробный план — [`stage-2-data-model-and-seed.md`](./stage-2-data-model-and-seed.md).
+
 - [ ] Перенести модели из черновика в `schema.prisma`: связи, `onDelete: Cascade`, `@db.Date`, `Decimal(6,2)`, индексы (`Workout(userId, date)`, `Exercise(ownerId)`)
 - [ ] Первая миграция `prisma migrate dev`
 - [ ] `seed.ts` с глобальным каталогом упражнений (`ownerId = null`)
