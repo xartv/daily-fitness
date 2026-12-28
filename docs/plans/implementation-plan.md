@@ -1,11 +1,11 @@
 # План реализации Daily Fitness
 
-Верхнеуровневый поэтапный план реализации MVP из `CLAUDE.md`.
+Верхнеуровневый поэтапный план реализации MVP из `AGENTS.md`.
 
 ## Принципы
 
 - **Деплоить рано.** Голый скелет «фронт + API + БД» выкатывается на VPS сразу, как только заработал локально. Проблемы с Docker, nginx, cookie и HTTPS проще разбирать, пока кода мало. Дальше каждая фича сразу доезжает до прода, и продакшн-цикл проходится много раз, а не один раз в конце.
-- **Схема БД уже спроектирована** в `CLAUDE.md`, поэтому отдельным этапом её делать не нужно. В код она попадает на этапе 2.
+- **Схема БД уже спроектирована** в `AGENTS.md`, поэтому отдельным этапом её делать не нужно. В код она попадает на этапе 2.
 - **Ритм внутри фичевых этапов (5–8):** схема в `packages/shared` → сервис и роут → тесты API → UI → деплой. Контракт всегда появляется первым, и фронт с бэком не расходятся.
 
 ---
@@ -16,9 +16,9 @@
 - [x] pnpm workspaces: `apps/web`, `apps/api`, `packages/shared`
 - [x] Общий `tsconfig.base.json` со `strict`, Oxlint и Prettier на всё монорепо
 - [x] Пустой `packages/shared` с `zod`; проверить, что пакет импортируется из обоих приложений (из `web` проверено; из `api` — на этапе 1, когда появится код)
-- [x] Версия Node зафиксирована в `.nvmrc`, команды записаны в `CLAUDE.md`
+- [x] Версия Node зафиксирована в `.nvmrc`, команды записаны в `AGENTS.md`
 
-**Готово, когда:** `pnpm lint` и `pnpm build` проходят по всем пакетам, а команды записаны в `CLAUDE.md`.
+**Готово, когда:** `pnpm lint` и `pnpm -r build` проходят по всем пакетам, а команды записаны в `AGENTS.md`.
 
 ## Этап 1. Скелет API и база
 
@@ -29,17 +29,28 @@
 - [x] Плагины: глобальный error handler в формате `{ error: { code, message } }`, helmet, pino
 - [x] `GET /api/health`
 - [x] Проверить, что `@daily-fitness/shared` импортируется в API; добавить `typecheck` и `dev` скрипты в `apps/api`, корневой `dev`
-- [x] Prisma: `prisma init` и плагин, который декорирует `fastify.prisma`
+- [x] Prisma 7.10.1: `prisma init` и плагин, который декорирует `fastify.prisma`
 
 **Готово, когда:** `pnpm dev` поднимает API, `/api/health` отвечает 200, Prisma подключается к БД.
+
+## Этап 1.5. Переход с Prisma 7 на Prisma 8
+
+Подробный план — [`stage-1-5-prisma-8-migration.md`](./stage-1-5-prisma-8-migration.md).
+
+- [ ] Проверить исходное состояние API и отсутствие прикладных таблиц и миграций.
+- [ ] Перейти на Prisma 8.0.1 для PostgreSQL 18, настроить PSL-контракт и убрать генерацию клиента v7.
+- [ ] Обновить плагин Fastify и health check, проверить отключение и восстановление БД.
+
+**Готово, когда** API работает на v8, проверки проекта проходят, а `/api/health` снова отвечает 200 после перезапуска PostgreSQL без перезапуска API.
 
 ## Этап 2. Схема данных и seed
 
 Подробный план — [`stage-2-data-model-and-seed.md`](./stage-2-data-model-and-seed.md).
 
-- [ ] Перенести модели из черновика в `schema.prisma`: связи, `onDelete: Cascade`, `@db.Date`, `Decimal(6,2)`, индексы (`Workout(userId, date)`, `Exercise(ownerId)`)
-- [ ] Первая миграция `prisma migrate dev`
-- [ ] `seed.ts` с глобальным каталогом упражнений (`ownerId = null`)
+- [ ] Перенести модели из черновика в `apps/api/src/prisma/contract.prisma` с типами `Date` и `Decimal(precision: 6, scale: 2)`, настроить `Cascade`, `Restrict` и индексы (`Workout(userId, date)`, `Exercise(ownerId)`)
+- [ ] Выполнить `prisma contract emit` → `prisma migration plan --name init` → `prisma migration show <dir>` → `prisma db migrate` → `prisma db verify`
+- [ ] Подготовить `apps/api/src/prisma/seed.ts` для глобального каталога (`ownerId = null`) и проверить повторный запуск `pnpm -F @daily-fitness/api db:seed`
+- [ ] Проверить повторное применение миграции и откат транзакции на данных тренировки. Сверить результат в Prisma Studio.
 
 Модель небольшая и уже продумана, поэтому лучше сделать её целиком сразу, чем раздувать миграциями по ходу. Индекс по `(userId, date)` нужен потому, что главный запрос приложения — «тренировки пользователя за неделю».
 
@@ -56,7 +67,7 @@
 - [ ] nginx: статика, SPA fallback, проксирование `/api`
 - [ ] `docker-compose.prod.yml`: Postgres наружу не публикуется
 - [ ] VPS: SSH только по ключу, ufw (22/80/443), домен, certbot, редирект на HTTPS, HSTS
-- [ ] `prisma migrate deploy` перед стартом API
+- [ ] Отдельный контейнер с CLI, контрактом и миграциями запускает `prisma db migrate --no-advance-ref` и `prisma db verify` до старта нового API. При первом деплое заполнить каталог через seed. Если любой шаг завершился ошибкой, остановить деплой.
 
 **Готово, когда:** по `https://<домен>` открывается фронт, который получает ответ от `/api/health` из прода.
 

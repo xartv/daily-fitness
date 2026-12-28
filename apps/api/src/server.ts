@@ -10,6 +10,7 @@ async function shutdown(signal: NodeJS.Signals) {
   app.log.info({ signal }, "shutting down");
   try {
     await app.close();
+    app.log.info("Server closed successfully");
     process.exit(0);
   } catch (err) {
     app.log.error(err);

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { dbEnv } from "./db-env";
+import { loadEnv } from "./load-env";
 
 const envSchema = z.object({
   NODE_ENV: z
@@ -9,15 +11,7 @@ const envSchema = z.object({
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),
-  DATABASE_URL: z.url(),
 });
 
-const result = envSchema.safeParse(process.env);
-
-if (!result.success) {
-  console.error(z.prettifyError(result.error));
-  process.exit(1);
-}
-
-export const env = result.data;
+export const env = { ...dbEnv, ...loadEnv(envSchema) };
 export const isDev = env.NODE_ENV === "development";

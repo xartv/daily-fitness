@@ -19,7 +19,11 @@ const health: FastifyPluginAsyncZod = async (app) => {
     },
     async function (request, reply) {
       try {
-        await app.prisma.$queryRaw`SELECT 1`;
+        const plan = app.db.raw.sql`SELECT 1 as result`
+          .returnsRow({ result: "pg/int4@1" })
+          .build();
+        await app.db.query(plan);
+
         return { status: "ok" as const };
       } catch (error) {
         request.log.error(error, "health check failed");

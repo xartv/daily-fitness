@@ -1,18 +1,15 @@
-import { PrismaPg } from "@prisma/adapter-pg";
 import fp from "fastify-plugin";
-import { env } from "../config/env";
-import { PrismaClient } from "../generated/prisma/client";
+import { createClient } from "../prisma/db";
 
 export default fp(
   async (app) => {
-    const connectionString = env.DATABASE_URL;
-    const adapter = new PrismaPg({ connectionString });
-    const client = new PrismaClient({ adapter });
+    const db = createClient();
 
-    app.decorate("prisma", client);
+    app.decorate("db", db);
 
     app.addHook("onClose", async () => {
-      await client.$disconnect();
+      await db.close();
+      app.log.info("Database connection closed");
     });
   },
   { name: "prisma" },
@@ -20,6 +17,6 @@ export default fp(
 
 declare module "fastify" {
   interface FastifyInstance {
-    prisma: PrismaClient;
+    db: ReturnType<typeof createClient>;
   }
 }

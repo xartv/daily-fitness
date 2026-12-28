@@ -39,7 +39,7 @@
 ### Бэкенд (`apps/api`)
 - Node.js (актуальная LTS) + TypeScript
 - **Fastify**, валидация запросов и ответов через **Zod** (`fastify-type-provider-zod`)
-- PostgreSQL + **Prisma ORM** (схема, миграции, seed)
+- PostgreSQL 18 + **Prisma ORM**. На этапе 1 установлена 7.10.1. Целевая версия с [этапа 1.5](./docs/plans/stage-1-5-prisma-8-migration.md) — 8.0.1. Определяй активную версию по `apps/api/package.json`.
 - Аутентификация: JWT access + refresh (подробности ниже), хеширование паролей через `argon2`
 - Плагины: `@fastify/cookie`, `@fastify/cors` (только для dev), `@fastify/helmet`, `@fastify/rate-limit` (на эндпоинты auth)
 - Логирование: pino (встроен в Fastify)
@@ -52,7 +52,7 @@
 - Oxlint (один конфиг в корне на всё монорепо, type-aware правила через tsgolint) + Prettier
 - Vitest для юнит-тестов; для интеграционных тестов API — `fastify.inject()` на тестовой БД
 
-## Структура репозитория
+## Целевая структура репозитория после перехода на Prisma 8
 
 ```
 daily-fitness/
@@ -65,8 +65,10 @@ daily-fitness/
 │   │       ├── stores/     # zustand
 │   │       └── pages/
 │   └── api/                # Fastify
-│       ├── prisma/         # schema.prisma, migrations/, seed.ts
+│       ├── migrations/     # Prisma 8 migration packages and snapshots
+│       ├── prisma.config.ts
 │       └── src/
+│           ├── prisma/     # contract.prisma, contract.json, contract.d.ts, db.ts, seed.ts
 │           ├── modules/    # auth, users, exercises, workouts: routes + service
 │           ├── plugins/    # prisma, auth (декоратор authenticate), error handler
 │           ├── config/     # env через zod
@@ -88,7 +90,7 @@ User            id, email (unique), passwordHash, createdAt
 RefreshToken    id, userId, tokenHash, expiresAt, revokedAt, createdAt
 Exercise        id, name, muscleGroup?, equipment?, tracksWeight (bool),
                 ownerId? (null = глобальное из каталога, иначе — кастомное пользователя)
-Workout         id, userId, date (@db.Date), title?, notes?, order, createdAt
+Workout         id, userId, date (Date, PostgreSQL DATE), title?, notes?, order, createdAt
 WorkoutExercise id, workoutId, exerciseId, order, notes?
 WorkoutSet      id, workoutExerciseId, order, reps (int), weightKg (Decimal?, null если без веса)
 ```
@@ -97,7 +99,7 @@ WorkoutSet      id, workoutExerciseId, order, reps (int), weightKg (Decimal?, nu
 - Кастомное упражнение — это запись `Exercise` с `ownerId = userId`, а не свободный текст в тренировке. Так его можно переиспользовать и позже строить статистику.
 - Каталог для пользователя = `ownerId IS NULL OR ownerId = currentUser`.
 - `date` хранится как `DATE` без времени, чтобы не было проблем с часовыми поясами. «Неделя» не отдельная сущность, а диапазон дат пн–вс, который считает фронт.
-- Вес в кг, `Decimal(6,2)`: блины бывают по 1.25 кг, float для этого не годится.
+- Вес в кг, `Decimal(precision: 6, scale: 2)`: блины бывают по 1.25 кг, float для этого не годится.
 - Все связи от `Workout` вниз удаляются каскадно.
 - **Каждый запрос к данным фильтруется по `userId` из токена.** Чужие ресурсы должны отдавать 404.
 
@@ -143,7 +145,7 @@ PUT    /workouts/:id/exercises    # целиком заменить упражн
 - Postgres поднимается через `docker compose up -d`. API и web запускаются локально через `pnpm dev`.
 - Vite проксирует `/api` → `http://localhost:<api-port>`, чтобы фронт и API были на одном origin, как в проде (cookie работают без CORS-плясок).
 - `.env.example` лежит в каждом приложении, реальные `.env` в git не попадают.
-- Миграции: `prisma migrate dev`. Seed каталога: `prisma db seed`.
+- Команды БД зависят от версии CLI. Используй локальный CLI пакета API через `pnpm -F @daily-fitness/api exec prisma`.
 
 - Версия Node зафиксирована в `.nvmrc` (`nvm use`), версия pnpm — в поле `packageManager` корневого `package.json`.
 
@@ -173,17 +175,30 @@ pnpm -F <pkg> add <dep>   # add a dependency to a specific package
 docker compose up -d                          # start Postgres (127.0.0.1:5433)
 cp apps/api/.env.example apps/api/.env        # once, on a fresh clone
 
-pnpm -F api dev                               # API with watch (tsx, loads apps/api/.env)
-pnpm -F api typecheck                         # tsc for the API only
-
-pnpm -F api db:generate                       # prisma generate (also runs on postinstall)
-pnpm -F api exec prisma migrate dev           # create and apply a migration after editing schema.prisma
-pnpm -F api exec prisma db seed               # seed the exercise catalog
+pnpm -F @daily-fitness/api dev                               # API with watch (tsx, loads apps/api/.env)
+pnpm -F @daily-fitness/api typecheck                         # tsc for the API only
 ```
 
-- `prisma generate` нужно запускать после каждой правки `schema.prisma`: клиент генерируется в `apps/api/src/generated` и в git не попадает. `migrate dev` запускает генерацию сам.
-- `postinstall` не срабатывает, если `pnpm install` пишет «Already up to date». Поэтому, если папка `src/generated` пропала, запусти `db:generate` вручную.
-- `db seed` заработает на этапе 2, когда появится `seed.ts` и `migrations.seed` в `prisma.config.ts`. Команда `test` появится на этапе 5.
+**До перехода (Prisma 7.10.1)** клиент генерируется в `apps/api/src/generated` через `postinstall`. Если каталог отсутствует или изменилась `schema.prisma`, запусти `pnpm -F @daily-fitness/api db:generate` вручную. В v7 `migrate dev` не выполняет генерацию автоматически. Первая миграция MVP запланирована после перехода на v8.
+
+**После этапа 1.5 (Prisma 8)** редактируй `apps/api/src/prisma/contract.prisma`. Коммить вместе с ним `contract.json` и `contract.d.ts`. После изменения моделей на этапе 2 и далее выполняй команды по очереди. Подставь имя изменения и каталог пакета из вывода CLI.
+
+```bash
+pnpm -F @daily-fitness/api exec prisma contract emit
+pnpm -F @daily-fitness/api exec prisma migration plan --name <name>
+pnpm -F @daily-fitness/api exec prisma migration show <dir>
+```
+
+Проверь SQL перед применением. На свежем клоне с готовыми миграциями начни сразу с команд ниже после настройки окружения и запуска Postgres.
+
+```bash
+pnpm -F @daily-fitness/api exec prisma db migrate
+pnpm -F @daily-fitness/api exec prisma db verify
+pnpm -F @daily-fitness/api db:seed                 # from stage 2
+pnpm -F @daily-fitness/api exec prisma studio      # optional
+```
+
+`db:seed` — скрипт пакета API из [этапа 2](./docs/plans/stage-2-data-model-and-seed.md). Загружай окружение явно при запуске скрипта. Команда `test` появится на этапе 5.
 
 ## Продакшн и деплой
 
@@ -192,7 +207,7 @@ pnpm -F api exec prisma db seed               # seed the exercise catalog
 - **docker-compose.prod.yml**: `postgres` (volume для данных, наружу не публикуется), `api` (multi-stage Dockerfile, запускается от non-root пользователя), `nginx`.
 - **nginx**: раздаёт собранную статику `apps/web` (SPA fallback на `index.html`, долгий кеш для хешированных ассетов) и проксирует `/api` → `api`. Фронт и API живут на одном домене.
 - **HTTPS**: Let's Encrypt (certbot), редирект с HTTP на HTTPS, HSTS.
-- **Миграции** на проде: `prisma migrate deploy` при деплое, до старта нового API.
+- **Миграции** на проде: до запуска нового API выполнить в отдельном контейнере с CLI Prisma 8 `prisma db migrate --no-advance-ref`, затем `prisma db verify`. При первом деплое запустить seed. Ошибка любого шага останавливает деплой.
 - **Бэкапы**: `pg_dump` по крону с ротацией; хранить копию вне VPS.
 - **Сервер**: SSH только по ключу, firewall (ufw) с открытыми только 22/80/443.
 - Позже: CI/CD через GitHub Actions (линт, тесты, сборка образов, деплой по SSH), healthcheck-эндпоинт `/api/health`.

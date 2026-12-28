@@ -1,5 +1,7 @@
 # Этап 1: скелет API и база
 
+> Этап выполнен на Prisma 7.10.1. Шаг 5 и команды генерации клиента в шаге 6 описывают исходную настройку. Переход на Prisma 8 описан в [этапе 1.5](./stage-1-5-prisma-8-migration.md). Для работы с моделями после перехода используй [этап 2](./stage-2-data-model-and-seed.md).
+
 Развёрнутый план этапа 1 из [`implementation-plan.md`](./implementation-plan.md).
 
 Цель этапа: `pnpm dev` поднимает API, `GET /api/health` отвечает 200 и при этом реально ходит в Postgres через Prisma. Бизнес-логики пока нет, строится только каркас, на который дальше навешиваются модули.
@@ -15,7 +17,7 @@
 - Сервис `postgres` на официальном образе с конкретной мажорной версией (например `postgres:18`), а не `latest`.
 - Переменные `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`.
 - Именованный volume для данных.
-- Порт пробросить только на localhost: `"127.0.0.1:5432:5432"`.
+- Порт пробросить только на localhost: `"127.0.0.1:5433:5432"`.
 - `healthcheck` через `pg_isready`.
 
 **Почему так**
@@ -145,7 +147,7 @@
 
 ### 5.3. `prisma.config.ts` и загрузка `.env`
 
-- В конфиге указать путь к схеме, папку миграций (`prisma/migrations`, пригодится на этапе 2) и `datasource.url` из `DATABASE_URL`.
+- В конфиге указать путь к схеме, папку миграций (`prisma/migrations` для v7, на этапе 1.5 путь изменится) и `datasource.url` из `DATABASE_URL`.
 - CLI Prisma запускается не через наш `dev`-скрипт, поэтому `--env-file` на него не действует, а сам `.env` Prisma 7 не читает. Загрузить файл встроенным `process.loadEnvFile()` (Node ≥ 21), без пакета `dotenv`.
 - `loadEnvFile()` бросает исключение, если файла нет. Вызывать его только при наличии `.env`: на проде файла не будет, переменные придут из окружения контейнера.
 - Этот файл читает только CLI. Сервер берёт URL из нашего `env` (шаг 3), а не из `prisma.config.ts`.
@@ -195,7 +197,7 @@
 
 ### 5.6. `/api/health` с проверкой БД
 
-- Перенести health из временного `routes/test.ts` в постоянное место (`routes/health.ts`), а `test.ts` удалить.
+- Перенести health из временного `routes/test.ts` в постоянное место (`routes/health.routes.ts`), а `test.ts` удалить.
 - В обработчике выполнить `` app.prisma.$queryRaw`SELECT 1` ``.
 - Успех: 200 `{ status: "ok" }`.
 - Ошибка: поймать **в обработчике**, залогировать через `request.log.error`, ответить 503 в общем формате ошибок (`code: "SERVICE_UNAVAILABLE"`).
@@ -222,7 +224,7 @@
 
 - В API импортировать что-нибудь из `@daily-fitness/shared` и убедиться, что проходят и `pnpm typecheck`, и запуск через tsx. Этим закрывается хвост этапа 0.
 - В корневом `package.json` добавить скрипт `dev`: `pnpm -r --parallel dev` (позже он будет поднимать и web, и api).
-- Записать в `CLAUDE.md` команды API: `dev`, `typecheck`, `prisma generate`, `migrate dev`, `db seed`, `docker compose up -d`.
+- Записать в `AGENTS.md` команды API: `dev`, `typecheck`, `prisma generate`, `migrate dev`, `db seed`, `docker compose up -d`.
 - Проверить `pnpm lint`: oxlint с type-aware правилами должен видеть новый пакет.
 
 ---

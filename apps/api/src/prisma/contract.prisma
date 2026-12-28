@@ -1,0 +1,5 @@
+// use prisma-8
+capabilities {
+  +postgres18
+  +postgresDriver
+}
