@@ -39,7 +39,7 @@
 ### Бэкенд (`apps/api`)
 - Node.js (актуальная LTS) + TypeScript
 - **Fastify**, валидация запросов и ответов через **Zod** (`fastify-type-provider-zod`)
-- PostgreSQL 18 + **Prisma ORM**. На этапе 1 установлена 7.10.1. Целевая версия с [этапа 1.5](./docs/plans/stage-1-5-prisma-8-migration.md) — 8.0.1. Определяй активную версию по `apps/api/package.json`.
+- PostgreSQL 18 + **Prisma ORM 8.0.1**. Переход описан в [этапе 1.5](./docs/plans/stage-1-5-prisma-8-migration.md). Клиент создаётся через `createClient()` один раз на экземпляр Fastify и доступен как `app.db`.
 - Аутентификация: JWT access + refresh (подробности ниже), хеширование паролей через `argon2`
 - Плагины: `@fastify/cookie`, `@fastify/cors` (только для dev), `@fastify/helmet`, `@fastify/rate-limit` (на эндпоинты auth)
 - Логирование: pino (встроен в Fastify)
@@ -52,7 +52,7 @@
 - Oxlint (один конфиг в корне на всё монорепо, type-aware правила через tsgolint) + Prettier
 - Vitest для юнит-тестов; для интеграционных тестов API — `fastify.inject()` на тестовой БД
 
-## Целевая структура репозитория после перехода на Prisma 8
+## Целевая структура репозитория
 
 ```
 daily-fitness/
@@ -145,7 +145,7 @@ PUT    /workouts/:id/exercises    # целиком заменить упражн
 - Postgres поднимается через `docker compose up -d`. API и web запускаются локально через `pnpm dev`.
 - Vite проксирует `/api` → `http://localhost:<api-port>`, чтобы фронт и API были на одном origin, как в проде (cookie работают без CORS-плясок).
 - `.env.example` лежит в каждом приложении, реальные `.env` в git не попадают.
-- Команды БД зависят от версии CLI. Используй локальный CLI пакета API через `pnpm -F @daily-fitness/api exec prisma`.
+- Корневой `prisma.config.ts` управляет скиллами в `.agents/skills`. Для проверки используй `pnpm exec prisma skills list`. ORM настроена в `apps/api/prisma.config.ts`, поэтому команды для БД запускай через `pnpm -F @daily-fitness/api exec prisma`.
 
 - Версия Node зафиксирована в `.nvmrc` (`nvm use`), версия pnpm — в поле `packageManager` корневого `package.json`.
 
@@ -179,12 +179,13 @@ pnpm -F @daily-fitness/api dev                               # API with watch (t
 pnpm -F @daily-fitness/api typecheck                         # tsc for the API only
 ```
 
-**До перехода (Prisma 7.10.1)** клиент генерируется в `apps/api/src/generated` через `postinstall`. Если каталог отсутствует или изменилась `schema.prisma`, запусти `pnpm -F @daily-fitness/api db:generate` вручную. В v7 `migrate dev` не выполняет генерацию автоматически. Первая миграция MVP запланирована после перехода на v8.
+Клиент и CLI используют `dbEnv.DATABASE_URL`. Модуль `src/config/load-env.ts` читает `apps/api/.env`, если файл существует. Переменные процесса имеют приоритет. До первой миграции достаточно проверить `GET /api/health`. Предупреждение `CONTRACT.SIGNATURE_MISSING` на пустой БД ожидаемо.
 
-**После этапа 1.5 (Prisma 8)** редактируй `apps/api/src/prisma/contract.prisma`. Коммить вместе с ним `contract.json` и `contract.d.ts`. После изменения моделей на этапе 2 и далее выполняй команды по очереди. Подставь имя изменения и каталог пакета из вывода CLI.
+**Работа с контрактом** описана в [памятке API](./apps/api/prisma-8.md). Редактируй `apps/api/src/prisma/contract.prisma`. После изменений запускай `pnpm -F @daily-fitness/api contract:emit` и коммить исходник вместе с `contract.json` и `contract.d.ts`. Генерация не меняет БД.
+
+С этапа 2 для изменения схемы создай пакет миграции и проверь SQL. Подставь имя изменения и каталог пакета из вывода CLI.
 
 ```bash
-pnpm -F @daily-fitness/api exec prisma contract emit
 pnpm -F @daily-fitness/api exec prisma migration plan --name <name>
 pnpm -F @daily-fitness/api exec prisma migration show <dir>
 ```
@@ -198,7 +199,7 @@ pnpm -F @daily-fitness/api db:seed                 # from stage 2
 pnpm -F @daily-fitness/api exec prisma studio      # optional
 ```
 
-`db:seed` — скрипт пакета API из [этапа 2](./docs/plans/stage-2-data-model-and-seed.md). Загружай окружение явно при запуске скрипта. Команда `test` появится на этапе 5.
+`db:seed` — скрипт пакета API из [этапа 2](./docs/plans/stage-2-data-model-and-seed.md). Скрипт будет использовать ту же конфигурацию БД через фабрику клиента. Команда `test` появится на этапе 5.
 
 ## Продакшн и деплой
 

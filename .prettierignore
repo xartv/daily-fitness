@@ -3,3 +3,7 @@ docs/design/*.html
 *.md
 
 .agents
+
+# Prisma 8 generated artifacts
+apps/api/src/prisma/contract.json
+apps/api/src/prisma/contract.d.ts

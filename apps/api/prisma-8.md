@@ -1,110 +1,50 @@
-# Welcome to Prisma ORM!
+# Prisma 8 в Daily Fitness
 
-Prisma ORM lets you query your database in simple, easy-to-read TypeScript. Define what your data looks like, and Prisma ORM gives you a fully typed client — with autocomplete for every table, column, and relation.
+Проект использует Prisma ORM 8.0.1 и PostgreSQL 18. Команды запускай из корня монорепозитория. [Этап 1.5](../../docs/plans/stage-1-5-prisma-8-migration.md) описывает переход с Prisma 7, [этап 2](../../docs/plans/stage-2-data-model-and-seed.md) — первую миграцию и наполнение каталога.
 
-This project is set up for PostgreSQL. Prisma ORM also supports other databases.
+## Первый запуск
 
-## Requirements
-
-- **PostgreSQL 15 or newer.** Older servers are not supported. Run `SELECT version()` against your server to verify.
-- The CLI never connects to your database without explicit consent. Pass `--probe-db` to `pnpm prisma orm init` if you want `init` to verify the server version itself.
-
-## Your data contract
-
-Your data contract is the heart of your application. It lives at [`src/prisma/contract.prisma`](src/prisma/contract.prisma) and describes your models:
-
-```prisma
-capabilities {
-  +postgres18
-  +postgresDriver
-}
-
-model User {
-  id       Int     @id @default(autoincrement())
-  email    String  @unique
-  username String?
-  name     String?
-}
-```
-
-Every model you define in your contract can be queried from your app. Your editor will autocomplete the query methods and show you what type each model field is:
-
-```typescript
-import { db } from './src/prisma/db';
-
-const user = await db.orm.public.User
-  .where({ email: 'alice@example.com' })
-  .first();
-
-// Your editor will show the type of user as
-// { id: number; email: string; username: string | null; name: string | null; createdAt: Date; posts: Post[] } | null
-```
-
-Your contract has two companion files in the same directory:
-
-- **`contract.json`** — this tells your application what models exist, just like `package-lock.json` tells your package manager what dependencies your project has
-- **`contract.d.ts`** — this powers autocomplete and type checking in your editor
-
-Commit both files to git. When you change your contract, run `pnpm prisma contract emit` to update them.
-
-If you use a framework like Next.js or Vite, the Prisma ORM plugin will do this for you automatically.
-
-## Configuration
-
-[`prisma.config.ts`](prisma.config.ts) tells the CLI where your contract lives and how to connect to your database. It loads environment variables from `.env` automatically:
-
-```typescript
-import 'dotenv/config';
-import { defineConfig as ormConfig } from '@prisma/orm-postgres/config';
-import { definePrismaConfig } from 'prisma/config';
-
-export default definePrismaConfig({
-  orm: ormConfig({
-    contract: "./src/prisma/contract.prisma",
-    db: {
-      connection: process.env['DATABASE_URL']!,
-    },
-  }),
-});
-```
-
-Notice the `DATABASE_URL` above? It's defined in your [`.env`](./.env) file:
-
-```env
-DATABASE_URL="postgresql://user:password@localhost:5432/mydb"
-```
-
-You can customize how your environment variables are loaded by changing or removing the `import 'dotenv/config'` line.
-
-## Quick reference
-
-### Commands
+Установи версию Node из `.nvmrc` и зависимости через `pnpm install --frozen-lockfile`. Скопируй [шаблон](./.env.example) в `apps/api/.env`, только если файла ещё нет.
 
 ```bash
-pnpm prisma contract emit       # Update contract.json and contract.d.ts
-pnpm prisma db init             # Create tables in the database
-pnpm prisma migration status    # Show migration status
+docker compose up -d
+docker compose ps
+pnpm -F @daily-fitness/api dev
 ```
 
-### Files
+Во втором терминале выполни `curl -i localhost:3000/api/health`. При доступной БД ожидается 200. До применения первой миграции возможно предупреждение `CONTRACT.SIGNATURE_MISSING`. Не запускай повторную инициализацию проекта для его устранения.
 
-| File | Purpose |
-|---|---|
-| [`src/prisma/contract.prisma`](src/prisma/contract.prisma) | Your data contract — define your models here |
-| [`prisma.config.ts`](prisma.config.ts) | CLI configuration |
-| [`src/prisma/db.ts`](src/prisma/db.ts) | Database client — `import { db } from './src/prisma/db'` |
-| `src/prisma/contract.json` | Compiled contract (generated) |
-| `src/prisma/contract.d.ts` | Contract types (generated) |
+## Где что настроено
 
-### Workflow
+| Файл | Назначение |
+| --- | --- |
+| [Корневой конфиг](../../prisma.config.ts) | Синхронизация скиллов в `.agents/skills`. Состояние показывает `pnpm exec prisma skills list` |
+| [Конфиг API](./prisma.config.ts) | Источник PSL-контракта и подключение CLI. Фильтр `-F @daily-fitness/api` выбирает этот пакет |
+| [Настройки БД](./src/config/db-env.ts) | Zod проверяет `DATABASE_URL`. [Загрузчик](./src/config/load-env.ts) читает локальный файл, сохраняя приоритет переменных процесса |
+| [Контракт](./src/prisma/contract.prisma) | Модели, типы, связи и ограничения. Здесь редактируем структуру данных |
+| [Фабрика](./src/prisma/db.ts) | `createClient()` собирает клиент из JSON и типов контракта. Для тестовой БД можно передать URL явно |
+| [Плагин Fastify](./src/plugins/prisma.ts) | Создаёт клиент для приложения, публикует его как `app.db` и вызывает `db.close()` в `onClose` |
 
-1. Edit [`src/prisma/contract.prisma`](src/prisma/contract.prisma) to add or change models.
-2. Run `pnpm prisma contract emit` to regenerate the contract.
-3. Query your models — your IDE will autocomplete everything.
+## После изменения модели
 
-## Monorepo notes (pnpm workspaces)
+1. Выполни `pnpm -F @daily-fitness/api contract:emit`. CLI проверит контракт и обновит `contract.json` для выполнения запросов и `contract.d.ts` для TypeScript. Оба файла лежат рядом с исходником. Проверь их изменения и добавь в Git вместе с `contract.prisma`.
+2. Если изменилась структура БД, создай миграцию. Для первой используй имя `init`. Последующие называй по смыслу изменения.
+3. Подставь вместо `<dir>` путь из вывода планировщика. До применения проверь SQL, особенно изменения обязательных полей, удаление столбцов и каскадные действия.
 
-If this project lives inside a pnpm workspace, a few things are worth knowing:
+```bash
+pnpm -F @daily-fitness/api exec prisma migration plan --name init
+pnpm -F @daily-fitness/api exec prisma migration show <dir>
+```
 
-- **Catalogs.** When the workspace's `pnpm-workspace.yaml` defines a `catalogs` entry for `prisma` or `@prisma/orm-postgres`, pnpm uses the catalog version everywhere — `init` does too. If you wanted the published `latest` instead, update or remove the catalog entry, then re-run `pnpm install`.
-- **`pnpm dlx`.** `pnpm dlx prisma@latest orm init …` works in any directory. Inside a workspace, pnpm still resolves dependencies through the workspace's catalog/overrides rather than the registry; expect the installed Prisma ORM packages to reflect the workspace's catalog rather than the release that runs `init`.
+## Применение готовых миграций
+
+Когда в репозитории появятся миграции, на свежей базе после настройки окружения начни сразу с этого шага. При разработке выполняй его после проверки SQL.
+
+```bash
+pnpm -F @daily-fitness/api exec prisma db migrate
+pnpm -F @daily-fitness/api exec prisma db verify
+```
+
+Проверь результат в `pnpm -F @daily-fitness/api exec prisma studio`. При создании миграции добавь в Git пакет из `apps/api/migrations/app` и новые снимки из `apps/api/migrations/snapshots`. Скрипт `db:seed` для глобального каталога появится на этапе 2.
+
+На VPS контейнер миграций применяет готовые пакеты через `prisma db migrate --no-advance-ref`, затем выполняет `prisma db verify`. При ошибке останови деплой до запуска новой версии API.

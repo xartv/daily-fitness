@@ -4,7 +4,7 @@
 
 **Цель этапа** — развернуть на пустой PostgreSQL все шесть моделей MVP одной миграцией и заполнить глобальный каталог. Повторный запуск seed должен сохранять идентификаторы упражнений, связи с тренировками и пользовательские данные.
 
-Начинай после [этапа 1.5](./stage-1-5-prisma-8-migration.md). Этот план рассчитан на Prisma 8.0.1, PSL-контракт в `apps/api/src/prisma` и клиент `@prisma/orm-postgres`. В основной базе ещё нет прикладных таблиц. Если модели уже описаны при переходе, используй шаги 2–3 для сверки перед первой миграцией.
+После [этапа 1.5](./stage-1-5-prisma-8-migration.md) в API уже настроены Prisma 8.0.1, клиент `@prisma/orm-postgres` и декоратор `app.db`. Контракт в `apps/api/src/prisma/contract.prisma` содержит только настройки PostgreSQL 18. Прикладных таблиц и пакетов миграций пока нет. Все шесть моделей войдут в первую миграцию `init`.
 
 Здесь работаем только с БД и скриптом наполнения. Авторизация появится на этапе 5, API каталога на этапе 6, чтение и запись тренировок на этапах 7–8. Все команды ниже запускай из корня репозитория.
 
@@ -21,7 +21,7 @@
 ```bash
 docker compose up -d
 docker compose ps
-pnpm -F @daily-fitness/api exec prisma contract emit
+pnpm -F @daily-fitness/api contract:emit
 docker compose exec postgres psql -U fitness -d fitness
 ```
 
@@ -170,7 +170,7 @@ Workout w-1 · 28 декабря · Грудь и трицепс
 **Проверка**
 
 ```bash
-pnpm -F @daily-fitness/api exec prisma contract emit
+pnpm -F @daily-fitness/api contract:emit
 ```
 
 Проверь изменения в `contract.json` и `contract.d.ts` после генерации. Проверь имена обратных связей, обязательность полей и типы внешних ключей.

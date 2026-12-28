@@ -3,11 +3,10 @@ packages:
   - "packages/*"
 
 allowBuilds:
-  "@prisma/engines": true
   esbuild: true
   prisma: true
 
 catalog:
-  zod: ^4.6.5
+  zod: ^4.6.6
   typescript: ^7.0.2
   "@types/node": ^24.13.3
