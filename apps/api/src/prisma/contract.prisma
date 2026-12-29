@@ -3,3 +3,103 @@ capabilities {
   +postgres18
   +postgresDriver
 }
+
+model User {
+  id            Uuid           @id @onCreate(uuid())
+  email         String         @unique
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+
+  refreshTokens RefreshToken[]
+  exercises     Exercise[]
+  workouts      Workout[]
+}
+
+model RefreshToken {
+  id        Uuid      @id @onCreate(uuid())
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  userId    Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Exercise {
+  id               Uuid              @id @onCreate(uuid())
+  name             String
+  tracksWeight     Boolean
+  muscleGroup      MuscleGroup?
+  equipment        Equipment?
+
+  ownerId          Uuid?
+  owner            User?             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+  workoutExercises WorkoutExercise[]
+
+  @@index([ownerId])
+}
+
+model Workout {
+  id               Uuid              @id @onCreate(uuid())
+  date             Date
+  title            String?
+  notes            String?
+  order            Int
+  createdAt        DateTime          @default(now())
+
+  userId           Uuid
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  workoutExercises WorkoutExercise[]
+
+  @@index([userId, date])
+}
+
+model WorkoutExercise {
+  id         Uuid         @id @onCreate(uuid())
+  order      Int
+  notes      String?
+
+  workoutId  Uuid
+  workout    Workout      @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+
+  exerciseId Uuid
+  exercise   Exercise     @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  sets       WorkoutSet[]
+
+  @@index([exerciseId])
+  @@unique([workoutId, order])
+}
+
+model WorkoutSet {
+  id                Uuid                             @id @onCreate(uuid())
+  order             Int
+  reps              Int
+  weightKg          Decimal(precision: 6, scale: 2)?
+
+  workoutExerciseId Uuid
+  workoutExercise   WorkoutExercise                  @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([workoutExerciseId, order])
+}
+
+enum MuscleGroup {
+  CHEST
+  BACK
+  LEGS
+  SHOULDERS
+  ARMS
+  CORE
+}
+
+enum Equipment {
+  BARBELL
+  DUMBBELL
+  BODYWEIGHT
+  MACHINE
+}
