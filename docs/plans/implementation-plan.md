@@ -60,6 +60,8 @@
 
 ## Этап 3. Скелет фронта
 
+Подробный план — [`stage-3-web-skeleton.md`](./stage-3-web-skeleton.md). Базовые компоненты пишем самостоятельно на нативном HTML. Для сложных компонентов выбрали Base UI. Подключим её при первой необходимости по [плану шага 5.3](./stage-3-web-skeleton.md#53-выбор-примитивов).
+
 - [ ] Vite + React + TS, прокси `/api` на API
 - [ ] React Router, провайдер QueryClient, пустой Zustand-стор
 - [ ] `tokens.css` из дизайн-системы, шрифт Onest, базовые компоненты (`Button`, `TopBar`, `Chip`)
