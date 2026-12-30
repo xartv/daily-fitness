@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "db:seed": "tsx src/prisma/seed.ts"
   },
   "dependencies": {
     "@daily-fitness/shared": "workspace:*",

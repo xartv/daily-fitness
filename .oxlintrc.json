@@ -14,7 +14,7 @@
     "typescript/consistent-type-imports": "error",
     "import/no-cycle": "error"
   },
-  "ignorePatterns": [".agents"],
+  "ignorePatterns": [".agents", "apps/api/migrations/**"],
   "overrides": [
     {
       "files": ["apps/web/**"],

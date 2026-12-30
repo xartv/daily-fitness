@@ -49,12 +49,14 @@
 
 Подробный план — [`stage-2-data-model-and-seed.md`](./stage-2-data-model-and-seed.md).
 
-- [ ] Перенести модели из черновика в `apps/api/src/prisma/contract.prisma` с типами `Date` и `Decimal(precision: 6, scale: 2)`, настроить `Cascade`, `Restrict` и индексы (`Workout(userId, date)`, `Exercise(ownerId)`)
-- [ ] Выполнить `prisma contract emit` → `prisma migration plan --name init` → `prisma migration show <dir>` → `prisma db migrate` → `prisma db verify`
-- [ ] Подготовить `apps/api/src/prisma/seed.ts` для глобального каталога (`ownerId = null`) и проверить повторный запуск `pnpm -F @daily-fitness/api db:seed`
-- [ ] Проверить повторное применение миграции и откат транзакции на данных тренировки. Сверить результат в Prisma Studio.
+- [x] Перенести модели из черновика в `apps/api/src/prisma/contract.prisma` с типами `Date` и `Decimal(precision: 6, scale: 2)`, настроить `Cascade`, `Restrict` и индексы (`Workout(userId, date)`, `Exercise(ownerId)`)
+- [x] Выполнить `prisma contract emit` → `prisma migration plan --name init` → `prisma migration show <dir>` → `prisma db migrate` → `prisma db verify`
+- [x] Подготовить `apps/api/src/prisma/seed.ts` для глобального каталога (`ownerId = null`) и проверить повторный запуск `pnpm -F @daily-fitness/api db:seed`
+- [x] Проверить повторное применение миграции и откат транзакции на данных тренировки. Сверить результат в Prisma Studio.
 
 Модель небольшая и уже продумана, поэтому лучше сделать её целиком сразу, чем раздувать миграциями по ходу. Индекс по `(userId, date)` нужен потому, что главный запрос приложения — «тренировки пользователя за неделю».
+
+**Статус на 30 декабря 2026 года.** Этап завершён. На пустой базе PostgreSQL 18 проверены миграция и соответствие схемы контракту. После двух запусков seed в каталоге осталось 10 глобальных упражнений.
 
 ## Этап 3. Скелет фронта
 
