@@ -232,6 +232,8 @@ pnpm -F @daily-fitness/api exec prisma studio      # optional
 - В `*.module.css` используются только `var(--…)`: никаких hex, rgb и «магических» радиусов. Новый цвет или размер сначала добавляется в дизайн-систему.
 
 ### UI-компоненты
+Иконки храни отдельными SVG в `apps/web/src/assets/icons/` и импортируй напрямую как React-компоненты через `vite-plugin-svgr` с суффиксом `?react`. Для одноцветных иконок используй `currentColor`, размер задавай через `--size-icon` в CSS Modules. Декоративные иконки скрывай от скринридера через `aria-hidden="true"`, а кнопке без текста давай доступное имя.
+
 Базовые компоненты реализуй на нативном HTML. Для сложного интерактивного поведения выбрана **Base UI** (`@base-ui/react`). Подключи её при первой необходимости. Используй примитивы внутри наших компонентов в `apps/web/src/components/`, сохраняя CSS Modules и токены проекта. Учебный разбор первого сложного компонента описан в [шаге 5.3](./docs/plans/stage-3-web-skeleton.md#53-выбор-примитивов).
 
 Названия и props совпадают с макетом: `Button` (variant: primary | outline | add | slot), `TopBar` (variant: back | close | back-icon), `DayHeader`, `WorkoutCard`, `ExerciseCard`, `ExerciseListItem`, `SetRow`, `Chip`. Базовые компоненты лежат в `components/`, доменные — в соответствующей `features/*`.

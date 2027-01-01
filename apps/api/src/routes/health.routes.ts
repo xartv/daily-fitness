@@ -1,10 +1,8 @@
-import { errorResponseSchema } from "@daily-fitness/shared";
+import {
+  errorResponseSchema,
+  healthResponseSchema,
+} from "@daily-fitness/shared";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
-import { z } from "zod";
-
-const healthResponseSchema = z.object({
-  status: z.literal("ok"),
-});
 
 const health: FastifyPluginAsyncZod = async (app) => {
   app.get(

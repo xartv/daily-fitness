@@ -64,6 +64,7 @@
 
 - [ ] Vite + React + TS, прокси `/api` на API
 - [ ] React Router, провайдер QueryClient, пустой Zustand-стор
+- [ ] Собственные SVG-иконки как React-компоненты через SVGR
 - [ ] `tokens.css` из дизайн-системы, шрифт Onest, базовые компоненты (`Button`, `TopBar`, `Chip`)
 - [ ] Временная страница, которая дёргает `/api/health`: так видно, что прокси работает
 

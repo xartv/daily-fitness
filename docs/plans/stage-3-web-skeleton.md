@@ -106,6 +106,13 @@ src/
 
 ### 5.2. Базовые компоненты
 
+Перед реализацией `Button` и `TopBar` подключи [SVGR для Vite](https://github.com/pd4d10/vite-plugin-svgr).
+
+1. Установи плагин командой `pnpm -F @daily-fitness/web add -D vite-plugin-svgr`. Добавь его в `apps/web/vite.config.ts`, сохрани текущие плагины и прокси.
+2. В `apps/web/tsconfig.app.json` добавь `vite-plugin-svgr/client` в `compilerOptions.types` рядом с `vite/client`.
+3. По мере необходимости переноси иконки из [каталога](../design/catalog.js) в отдельные файлы в `apps/web/src/assets/icons/`. Сохрани `viewBox`, геометрию, `stroke="currentColor"` и толщину линий из макета. Импортируй файлы с суффиксом `.svg?react` напрямую в компонентах.
+4. Задай размер через `--size-icon` в CSS Modules. Проверь, что иконка наследует цвет текста кнопки, а скринридер объявляет действие один раз. У кнопки только с иконкой задай `aria-label`, саму иконку скрой через `aria-hidden="true"`. Проверь типы и production-сборку web.
+
 | Компонент | Что реализовать | Что проверить |
 | --- | --- | --- |
 | `Button` | Варианты `primary`, `outline`, `add`, `slot`, нативные атрибуты кнопки | По умолчанию `type="button"`, явный `submit` для будущих форм, `disabled` блокирует действие |
