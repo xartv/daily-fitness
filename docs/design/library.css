@@ -114,8 +114,7 @@
 }
 .ui .control,
 .ui .cta,
-.ui .filter,
-.ui .back {
+.ui .filter {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -357,8 +356,7 @@
   color: var(--color-text-secondary);
   border-style: dashed;
 }
-.ui .filter,
-.ui .back {
+.ui .filter {
   min-width: var(--size-touch-min);
 }
 .ui .filter[aria-pressed="true"] span {
@@ -409,10 +407,16 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-13);
 }
-.ui .text-action {
+.ui .text {
+  width: fit-content;
+  max-width: 100%;
+  min-width: var(--size-touch-min);
   min-height: var(--size-touch-min);
+  padding: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
   color: var(--color-accent);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-15);
 }
 
 .ui .switch input {
@@ -469,7 +473,7 @@
     ):hover {
     background: var(--color-bg-raised);
   }
-  .ui :is(.back, .text-action):hover {
+  .ui .text:where(:enabled, a):hover {
     color: var(--color-accent-hover);
   }
 }

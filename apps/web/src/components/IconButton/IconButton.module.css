@@ -1,0 +1,27 @@
+.root {
+  display: flex;
+  align-items: center;
+  flex: none;
+  justify-content: center;
+
+  min-height: var(--size-touch-min);
+  width: var(--size-touch-min);
+
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-control);
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  &:enabled:active {
+    opacity: 0.82;
+  }
+}
+
+@media (hover: hover) {
+  .root:enabled:hover {
+    background: var(--color-bg-raised);
+  }
+}

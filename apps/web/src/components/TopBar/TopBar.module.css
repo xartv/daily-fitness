@@ -1,0 +1,13 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  width: 100%;
+
+  gap: var(--space-12);
+}
+
+.title {
+  min-width: 0;
+  font-size: var(--font-size-18);
+}

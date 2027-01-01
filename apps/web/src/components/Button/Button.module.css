@@ -58,6 +58,18 @@
   font-weight: var(--font-weight-medium);
 }
 
+.text {
+  width: fit-content;
+  max-width: 100%;
+  min-width: var(--size-touch-min);
+  min-height: var(--size-touch-min);
+  padding: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-accent);
+  font-size: var(--font-size-15);
+}
+
 @media (hover: hover) {
   .outline,
   .add,
@@ -70,6 +82,12 @@
   .primary {
     &:enabled:hover {
       background: var(--color-accent-hover);
+    }
+  }
+
+  .text {
+    &:enabled:hover {
+      color: var(--color-accent-hover);
     }
   }
 }

@@ -22,7 +22,7 @@ const topBar = (
 ) =>
   variant !== "back"
     ? `<div class="row">${control(variant === "close" ? "close" : "left", label, target)}<h2 class="compact-heading">${title}</h2></div>`
-    : `<div class="pair"><a class="back" href="#${target}">${icon("left")}${label}</a></div>`;
+    : `<div class="pair"><a class="cta text" data-back href="#${target}">${icon("left")}${label}</a></div>`;
 const groups = ["Грудь", "Спина", "Ноги", "Плечи", "Руки", "Пресс"];
 const chips = (options, selected) =>
   `<div class="filters">${options.map((x) => `<button type="button" class="filter" aria-pressed="${selected === x}"><span>${x}</span></button>`).join("")}</div>`;
@@ -138,7 +138,7 @@ function showWeek(empty = false) {
 const sets = (weighted) =>
   `${topBar("Тренировка", "workout")}<div class="sets"><h2>${weighted ? "Жим штанги лёжа" : "Отжимания на брусьях"}</h2><p class="muted">${weighted ? "Грудь · Штанга" : "Грудь · Собственный вес"}</p></div><div class="stack"><div class="set legend muted ${weighted ? "" : "without-weight"}"><span>№</span>${weighted ? "<span>Вес, кг</span>" : ""}<span>Повторения</span></div><div id="rows" class="stack"></div><button type="button" class="cta add" data-add>${icon("plus")}Добавить подход</button><small id="set-tip" role="status">Новый подход копирует значения последнего</small></div><label class="stack tight">Заметка<textarea placeholder="Например, пауза внизу"></textarea></label><div class="stack"><div id="save-message" role="status" hidden></div><button type="submit" class="cta primary" data-save>Сохранить</button></div>`;
 const picker = () =>
-  `${topBar("Закрыть", "workout", "Добавить упражнение", "close")}<label class="stack tight">Поиск<input type="search" placeholder="Найти упражнение"></label><fieldset><legend>Группа мышц</legend>${chips(["Все", ...groups], "Все")}</fieldset><div><div class="pair search-actions"><span class="status" role="status" id="count"></span><button class="text-action" data-clear hidden>Сбросить фильтры</button></div><div id="results"></div></div>${button("Создать своё упражнение", "custom", "outline")}`;
+  `${topBar("Закрыть", "workout", "Добавить упражнение", "close")}<label class="stack tight">Поиск<input type="search" placeholder="Найти упражнение"></label><fieldset><legend>Группа мышц</legend>${chips(["Все", ...groups], "Все")}</fieldset><div><div class="pair search-actions"><span class="status" role="status" id="count"></span><button type="button" class="cta text" data-clear hidden>Сбросить фильтры</button></div><div id="results"></div></div>${button("Создать своё упражнение", "custom", "outline")}`;
 const custom = () =>
   `${topBar("Назад", "picker", "Новое упражнение")}<label class="stack tight">Название<input id="exercise-name" required value="Жим в тренажёре Hammer"></label><fieldset><legend>Группа мышц</legend>${chips(groups, "Грудь")}</fieldset><fieldset><legend>Снаряд</legend>${chips(["Штанга", "Гантели", "Тренажёр", "Собственный вес"], "Тренажёр")}</fieldset><label class="pair switch"><span>Учитывать рабочий вес<br><small>Выключи для упражнений без отягощения</small></span><input type="checkbox" checked></label><button class="cta primary" type="submit">Создать и добавить</button>`;
 const login = () =>
@@ -196,11 +196,13 @@ const screens = {
 const examples = [
   [
     "Button",
-    "primary · outline · add · slot",
+    "primary · outline · add · slot · text",
     button("Добавить упражнение", "picker", "primary", true) +
       button("Создать своё упражнение", "custom", "outline") +
       button("Добавить подход", "sets", "add", true) +
       button("Добавить тренировку", "week", "slot", true) +
+      button("Выбрать упражнение", "picker", "text") +
+      '<button type="button" class="cta text" disabled>Сбросить фильтры</button>' +
       '<button class="cta primary" disabled>Сохранение…</button>',
   ],
   [
@@ -584,7 +586,7 @@ function render() {
       if (phone?.contains(link)) {
         const destination = link.hash.slice(1);
         if (
-          !link.classList.contains("back") &&
+          !link.hasAttribute("data-back") &&
           !link.closest(".row")?.querySelector(".compact-heading")
         ) {
           returnTargets.set(key, {

@@ -1,6 +1,4 @@
-import { Button } from "../components/Button/Button";
-import { Icon } from "../components/Icon/Icon";
-import Plus from "@/assets/icons/plus.svg?react";
+import { TopBar } from "@/components/TopBar";
 
 export const HealthPage = () => {
   return (
@@ -12,19 +10,9 @@ export const HealthPage = () => {
         width: "300px",
       }}
     >
-      <Button variant="primary">
-        <Icon component={Plus} />
-        Добавить упражнение
-      </Button>
-      <Button variant="outline">Создать свое упражнение</Button>
-      <Button variant="add">
-        <Icon component={Plus} />
-        Добавить подход
-      </Button>
-      <Button variant="slot">
-        <Icon component={Plus} />
-        Добавить тренировку
-      </Button>
+      <TopBar onClick={() => {}} title="Неделя" variant="back" />
+      <TopBar onClick={() => {}} title="Добавить упражнение" variant="close" />
+      <TopBar onClick={() => {}} title="Новое упражнение" variant="back-icon" />
     </div>
   );
 };

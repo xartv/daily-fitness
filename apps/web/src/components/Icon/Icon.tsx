@@ -3,7 +3,7 @@ import cn from "classnames";
 
 import styles from "./Icon.module.css";
 
-interface Props extends SVGProps<SVGSVGElement> {
+export interface IconProps extends SVGProps<SVGSVGElement> {
   component: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
@@ -12,7 +12,7 @@ export const Icon = ({
   "aria-label": ariaLabel,
   className,
   ...rest
-}: Props) => {
+}: IconProps) => {
   return (
     <Component
       {...rest}

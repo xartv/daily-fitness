@@ -4,7 +4,7 @@ import cn from "classnames";
 import styles from "./Button.module.css";
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "outline" | "add" | "slot";
+  variant?: "primary" | "outline" | "add" | "slot" | "text";
 }
 
 export const Button = ({

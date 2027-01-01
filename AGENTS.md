@@ -236,7 +236,7 @@ pnpm -F @daily-fitness/api exec prisma studio      # optional
 
 Базовые компоненты реализуй на нативном HTML. Для сложного интерактивного поведения выбрана **Base UI** (`@base-ui/react`). Подключи её при первой необходимости. Используй примитивы внутри наших компонентов в `apps/web/src/components/`, сохраняя CSS Modules и токены проекта. Учебный разбор первого сложного компонента описан в [шаге 5.3](./docs/plans/stage-3-web-skeleton.md#53-выбор-примитивов).
 
-Названия и props совпадают с макетом: `Button` (variant: primary | outline | add | slot), `TopBar` (variant: back | close | back-icon), `DayHeader`, `WorkoutCard`, `ExerciseCard`, `ExerciseListItem`, `SetRow`, `Chip`. Базовые компоненты лежат в `components/`, доменные — в соответствующей `features/*`.
+Названия и props совпадают с макетом: `Button` (variant: primary | outline | add | slot | text), `TopBar` (variant: back | close | back-icon), `DayHeader`, `WorkoutCard`, `ExerciseCard`, `ExerciseListItem`, `SetRow`, `Chip`. Базовые компоненты лежат в `components/`, доменные — в соответствующей `features/*`.
 
 ### Правила интерфейса
 - Подход записывается как `60 × 10` (кг без единицы), без веса — `12 повт.`; дробный вес через запятую.
