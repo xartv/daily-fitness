@@ -1,0 +1,51 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-touch-min);
+  min-width: var(--size-touch-min);
+
+  &:enabled:active {
+    opacity: 0.82;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  span {
+    background: var(--color-bg-surface);
+    display: grid;
+    place-items: center;
+    min-height: var(--size-chip-visual);
+    border-radius: var(--radius-pill);
+    padding: 0 var(--space-14);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-medium);
+  }
+
+  &[aria-pressed="true"] {
+    span {
+      background: var(--color-accent);
+      color: var(--color-text-on-accent);
+    }
+  }
+}
+
+@media (hover: hover) {
+  .root:not([aria-pressed="true"]):enabled:hover {
+    span {
+      background: var(--color-bg-raised);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .root[aria-pressed="true"] {
+    span {
+      outline: var(--outline-width-focus) solid ButtonText;
+      outline-offset: calc(-1 * var(--outline-width-focus));
+    }
+  }
+}

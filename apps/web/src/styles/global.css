@@ -81,11 +81,24 @@ p {
 }
 
 small,
-label {
+label,
+legend {
   color: var(--color-text-secondary);
   font-size: var(--font-size-13);
 }
 
 strong {
   font-weight: var(--font-weight-semibold);
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: var(--space-6);
 }

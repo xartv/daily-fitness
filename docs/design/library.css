@@ -177,9 +177,9 @@
 .ui mark {
   background: var(--color-accent);
   color: var(--color-text-on-accent);
-  font-weight: var(--font-weight-semibold);
 }
 .ui mark {
+  font-weight: var(--font-weight-semibold);
   padding: var(--space-2) var(--space-6);
   border-radius: var(--radius-tag);
   font-size: var(--font-size-12);
@@ -359,18 +359,11 @@
 .ui .filter {
   min-width: var(--size-touch-min);
 }
-.ui .filter[aria-pressed="true"] span {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-.ui .filter[aria-pressed="true"] span::before {
-  content: "";
-  width: 0.65em;
-  height: 0.36em;
-  border-left: var(--outline-width-focus) solid;
-  border-bottom: var(--outline-width-focus) solid;
-  transform: translateY(-0.1em) rotate(-45deg);
+@media (forced-colors: active) {
+  .ui .filter[aria-pressed="true"] span {
+    outline: var(--outline-width-focus) solid ButtonText;
+    outline-offset: calc(-1 * var(--outline-width-focus));
+  }
 }
 .ui fieldset {
   margin: 0;

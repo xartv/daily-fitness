@@ -1,18 +1,55 @@
-import { TopBar } from "@/components/TopBar";
+import { ChipGroup } from "@/components/ChipGroup";
+import { useState } from "react";
+
+const options = [
+  {
+    value: "Chest",
+    label: "Грудь",
+  },
+  {
+    value: "Back",
+    label: "Спина",
+  },
+  {
+    value: "Legs",
+    label: "Ноги",
+  },
+  {
+    value: "Shoulders",
+    label: "Плечи",
+  },
+  {
+    value: "Arms",
+    label: "Руки",
+  },
+  {
+    value: "Press",
+    label: "Я",
+  },
+] as const;
 
 export const HealthPage = () => {
+  const [selected, setSelected] = useState<
+    (typeof options)[number]["value"] | null
+  >(null);
+
   return (
-    <div
+    <fieldset
       style={{
         display: "flex",
         flexDirection: "column",
         gap: "8px",
-        width: "300px",
+        maxWidth: "500px",
       }}
     >
-      <TopBar onClick={() => {}} title="Неделя" variant="back" />
-      <TopBar onClick={() => {}} title="Добавить упражнение" variant="close" />
-      <TopBar onClick={() => {}} title="Новое упражнение" variant="back-icon" />
-    </div>
+      <legend>Группа мышц</legend>
+
+      <ChipGroup
+        options={options}
+        selectedValue={selected}
+        onSelect={setSelected}
+        allowDeselect
+      />
+    </fieldset>
   );
 };
